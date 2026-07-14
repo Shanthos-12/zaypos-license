@@ -1,10 +1,32 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\LicenseManagementController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\HomeController;
 use App\Services\LicenseClientService;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('login');
+});
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'show'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
+});
+
+Route::post('/logout', [LoginController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+Route::get('/home', [HomeController::class, 'index'])
+    ->middleware('auth')
+    ->name('home');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/admin/licenses', [LicenseManagementController::class, 'index'])->name('admin.licenses.index');
+    Route::post('/admin/licenses', [LicenseManagementController::class, 'store'])->name('admin.licenses.store');
+    Route::post('/admin/licenses/{license}/renew', [LicenseManagementController::class, 'renew'])->name('admin.licenses.renew');
 });
 
 // Test route for license client service

@@ -39,7 +39,9 @@ class LicenseClientService
             // Send verification request to license server
             $response = $this->verifyWithServer($licenseKey, $hardwareId);
 
-            if (!$response['status']) {
+            $isSuccess = ($response['status'] ?? null) === true || ($response['status'] ?? null) === 'success';
+
+            if (!$isSuccess) {
                 return [
                     'status' => false,
                     'message' => $response['message'] ?? 'License verification failed',
@@ -95,6 +97,7 @@ class LicenseClientService
                     ->post($this->serverUrl, [
                         'license_key' => $licenseKey,
                         'hardware_id' => $hardwareId,
+                        'fingerprint' => $hardwareId,
                     ]);
 
                 if ($response->successful()) {
